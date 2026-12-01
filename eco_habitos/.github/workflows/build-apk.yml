@@ -20,9 +20,14 @@ jobs:
         with:
           channel: stable
       - run: flutter create --platforms=android --project-name eco_habitos --org br.edu.ecohabitos .
+      # Garante que o nosso código não foi trocado pelo app padrão
+      - run: |
+          git checkout -- lib pubspec.yaml
+          rm -rf test
+          grep -q "EcoHabitosApp" lib/main.dart || (echo "main.dart errado!" && exit 1)
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
-          name: eco_habitos-apk
+          name: ecohabitos-run-${{ github.run_number }}
           path: eco_habitos/build/app/outputs/flutter-apk/app-release.apk
